@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#FFF4DC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Touch｜Python 與英文口袋練習</title>
+<style>
+:root{
+  --bg:#FFF4DC; --card:#FFFFFF; --ink:#2B2D42; --sub:#6B6F85; --line:#F0E2BF;
+  --py:#4F8CFF; --pyd:#2F68D8; --pys:#E4EEFF;
+  --en:#FF8A5B; --end:#E5683A; --ens:#FFE9DF;
+  --ok:#2FB67C; --oks:#DFF6EC; --warm:#FFB534; --warms:#FFF0CC; --pink:#FF7FA8;
+  --fs:17px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:var(--fs)}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  line-height:1.5;overscroll-behavior:none}
+#root{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;position:relative;background:var(--bg)}
+#app{padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+h1,h2,h3,p{margin:0}
+.h1{font-size:1.45rem;font-weight:800}
+.h2{font-size:1.15rem;font-weight:800;margin:20px 0 10px}
+.sub{color:var(--sub);font-size:.88rem}
+.card{background:var(--card);border-radius:22px;padding:16px;box-shadow:0 4px 0 var(--line)}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.grow{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border-radius:99px;padding:6px 12px;font-weight:700;font-size:.9rem;box-shadow:0 3px 0 var(--line)}
+.btn{display:block;width:100%;padding:16px;border-radius:20px;font-weight:800;font-size:1.1rem;color:#fff;background:var(--py);box-shadow:0 5px 0 var(--pyd);text-align:center}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--pyd)}
+.btn.en{background:var(--en);box-shadow:0 5px 0 var(--end)}
+.btn.ok{background:var(--ok);box-shadow:0 5px 0 #1d8c5c}
+.btn.warm{background:var(--warm);box-shadow:0 5px 0 #d98f10;color:#4a3000}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:0 5px 0 var(--line)}
+.btn[disabled]{opacity:.45}
+.bar{height:14px;background:#EFE3C6;border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:99px;background:var(--py);transition:width .4s}
+.bar.en>i{background:var(--en)}
+.bar.ok>i{background:var(--ok)}
+/* tab bar */
+#tabs{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:#fff;display:flex;
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;box-shadow:0 -4px 16px rgba(120,90,20,.12);z-index:20}
+#tabs button{flex:1;background:none;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.78rem;font-weight:700;color:#9A9CAE}
+#tabs button svg{width:28px;height:28px}
+#tabs button.on{color:var(--ink)}
+#tabs button.on .ti{background:var(--warms);}
+.ti{padding:3px 14px;border-radius:99px;display:flex}
+/* home */
+.hero{display:flex;gap:12px;align-items:center}
+.bubble{position:relative;background:#fff;border-radius:18px;padding:12px 14px;font-weight:700;flex:1;box-shadow:0 3px 0 var(--line)}
+.bubble:before{content:"";position:absolute;left:-8px;top:24px;border:8px solid transparent;border-right-color:#fff;border-left:0}
+.task{display:flex;gap:12px;align-items:center;margin-bottom:10px;border-radius:20px;padding:14px;background:#fff;box-shadow:0 4px 0 var(--line);width:100%;text-align:left}
+.task .ic{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;font-weight:900;font-size:1.1rem;color:#fff;flex:none}
+.task.py .ic{background:var(--py)} .task.en .ic{background:var(--en)}
+.task .tick{width:32px;height:32px;border-radius:50%;border:3px solid #E5D7B3;display:grid;place-items:center;flex:none}
+.task.done .tick{background:var(--ok);border-color:var(--ok)}
+.bonus{background:var(--warms);border-radius:18px;padding:12px 14px;font-weight:700;font-size:.92rem;display:flex;gap:10px;align-items:center}
+.bonus.got{background:var(--oks)}
+/* map */
+.mapwrap{position:relative;background:linear-gradient(#CDEBFF,#E9F7FF 30%,#DDF5D0);border-radius:26px;padding:6px 0;margin-top:12px;overflow:hidden}
+.mapwrap.en{background:linear-gradient(#FFE0CC,#FFF1E3 30%,#FFE9A8)}
+.mapwrap svg{display:block;width:100%;height:auto}
+.node{cursor:pointer}
+.mascot-run{animation:hop 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
+@keyframes hop{50%{transform:translateY(-8px)}}
+/* quiz */
+#quiz{padding:calc(12px + env(safe-area-inset-top)) 16px calc(150px + env(safe-area-inset-bottom))}
+.qtop{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.x{width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 3px 0 var(--line);display:grid;place-items:center;font-size:1.3rem;font-weight:800}
+.kind{display:inline-block;font-size:.78rem;font-weight:800;border-radius:99px;padding:3px 10px;margin-bottom:8px;background:var(--pys);color:var(--pyd)}
+.kind.en{background:var(--ens);color:var(--end)}
+.qtext{font-size:1.2rem;font-weight:800;margin-bottom:12px;white-space:pre-wrap}
+pre.code{background:#2B2D42;color:#F5F2E8;border-radius:16px;padding:14px;margin:0 0 14px;font:600 .95rem/1.55 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre}
+.blank{display:inline-block;min-width:3.2em;border-bottom:3px dashed var(--warm);color:var(--warm);text-align:center}
+.blank.f{border-bottom-style:solid;color:#fff;background:rgba(255,255,255,.14);border-radius:6px;padding:0 6px}
+.sent{background:#fff;border-radius:16px;padding:14px;font-size:1.1rem;font-weight:700;margin-bottom:14px;box-shadow:0 3px 0 var(--line)}
+.sent .blank{color:var(--end);border-color:var(--en)}
+.sent .blank.f{background:var(--ens);color:var(--end)}
+.opts{display:grid;gap:10px}
+.opt{width:100%;text-align:left;background:#fff;border-radius:18px;padding:15px 16px;font-weight:700;font-size:1.02rem;box-shadow:0 4px 0 var(--line);border:3px solid transparent;font-family:inherit;white-space:pre-wrap}
+.opt.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.98rem}
+.opt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.opt.right{border-color:var(--ok);background:var(--oks)}
+.opt.wrong{border-color:#F28B9B;background:#FFE9EC}
+.bank{display:flex;flex-wrap:wrap;gap:10px}
+.bank .opt{width:auto;padding:12px 18px;text-align:center}
+.pass{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 3px 0 var(--line);font-size:1rem}
+.hint{margin:0 0 12px;background:var(--warms);border-radius:14px;padding:10px 12px;font-size:.92rem;font-weight:600}
+.link{background:none;color:var(--pyd);font-weight:800;padding:6px 2px;text-decoration:underline}
+.link.en{color:var(--end)}
+.play{display:flex;gap:10px;margin-bottom:14px}
+.play button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:16px;border-radius:20px;background:var(--en);color:#fff;font-weight:800;box-shadow:0 5px 0 var(--end)}
+.play button.s{background:#fff;color:var(--end);box-shadow:0 5px 0 var(--line);flex:.7}
+.play svg{width:26px;height:26px}
+.mt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mt .opt{text-align:center;padding:14px 8px}
+.mt .opt.sel{border-color:var(--warm);background:var(--warms)}
+.mt .opt.gone{visibility:hidden}
+.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+/* feedback sheet */
+#fb{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom));
+  border-radius:26px 26px 0 0;box-shadow:0 -6px 20px rgba(80,60,10,.18);z-index:30;transform:translateY(110%);transition:transform .25s}
+#fb.show{transform:none}
+#fb.good{background:var(--oks)} #fb.bad{background:var(--warms)}
+#fb .t{font-weight:800;font-size:1.15rem;margin-bottom:4px}
+#fb .why{font-size:.95rem;margin-bottom:12px;max-height:30vh;overflow:auto;white-space:pre-wrap}
+.dock{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:var(--bg);z-index:25}
+.dock.above{bottom:calc(74px + env(safe-area-inset-bottom));background:transparent;padding:0 16px}
+/* misc */
+.center{text-align:center}
+.big{display:grid;place-items:center;margin:8px 0}
+.stars{display:flex;gap:6px;justify-content:center;margin:8px 0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stk{background:#fff;border-radius:20px;padding:10px 6px;text-align:center;box-shadow:0 4px 0 var(--line)}
+.stk svg{width:70px;height:70px}
+.stk b{display:block;font-size:.85rem;line-height:1.25;margin-top:2px}
+.stk small{display:block;font-size:.72rem;color:var(--sub);line-height:1.25;margin-top:2px}
+.stk.lock{background:#F6EEDB;box-shadow:none}
+.tabs2{display:flex;gap:8px;margin-bottom:12px}
+.tabs2 button{flex:1;padding:10px;border-radius:99px;background:#fff;font-weight:800;box-shadow:0 3px 0 var(--line)}
+.tabs2 button.on{background:var(--ink);color:#fff}
+.wk{display:flex;gap:8px;align-items:flex-end;height:110px}
+.wk div{flex:1;text-align:center;font-size:.75rem;color:var(--sub)}
+.wk i{display:block;width:100%;border-radius:8px 8px 4px 4px;background:var(--py);min-height:6px}
+.wk i.e{background:var(--en)}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat .card{text-align:center;padding:12px}
+.stat b{font-size:1.5rem;display:block}
+input.txt{width:100%;font:inherit;font-weight:700;padding:14px;border-radius:16px;border:3px solid var(--line);background:#fff}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;min-width:90px;padding:12px 8px;border-radius:16px;background:#fff;font-weight:800;border:3px solid var(--line)}
+.seg button.on{border-color:var(--warm);background:var(--warms)}
+.swatch{width:54px;height:54px;border-radius:50%;border:4px solid #fff;box-shadow:0 3px 0 var(--line)}
+.swatch.on{outline:4px solid var(--ink)}
+#toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-weight:700;z-index:99;opacity:0;pointer-events:none;transition:.25s;max-width:90%;text-align:center}
+#toast.on{opacity:1}
+.pop{position:fixed;inset:0;background:rgba(43,45,66,.55);display:grid;place-items:center;z-index:60;padding:24px}
+.pop .card{max-width:340px;width:100%;text-align:center;animation:up .3s}
+@keyframes up{from{transform:translateY(30px) scale(.9);opacity:0}}
+.fade{animation:fd .25s}
+@keyframes fd{from{opacity:0;transform:translateY(8px)}}
+</style>
+</head>
+<body>
+<div id="root">
+  <div id="app"></div>
+  <nav id="tabs"></nav>
+  <div id="fb"></div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   Touch — 單檔 APP。資料存於 localStorage（touch_v1）
+   ============================================================ */
+const KEY='touch_v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- 題庫：Python ---------- */
+const Q=(k,q,code,opts,a,why)=>({t:'choice',k,q,code,opts,a,why});
+const FL=(q,code,opts,a,why)=>({t:'fill',k:'填空題',q,code,opts,a,why});
+const PY=[
+{id:'p1',title:'認識 Python',tip:'程式就是「一步一步寫給電腦的指令」。Python 是其中一種容易閱讀的程式語言。\n# 開頭的是註解，電腦會跳過它。',qs:[
+ Q('選擇題','Python 是什麼？','',['一種程式語言','一種手機品牌','一種瀏覽器'],0,'Python 是一種程式語言，用它可以寫出讓電腦照做的指令。'),
+ Q('選擇題','程式可以怎麼理解？','',['一連串給電腦的指令','一張照片','一首歌'],0,'程式就像食譜，一步一步告訴電腦要做什麼。'),
+ Q('程式閱讀','執行後會顯示什麼？','print("Hi")',['Hi','print','"Hi"'],0,'print 會把括號裡的內容顯示出來；引號只是用來包住文字，不會顯示。'),
+ Q('選擇題','以 # 開頭的那一行是什麼？','# 這是說明\nprint("OK")',['註解，電腦會跳過','會顯示在畫面上','會造成錯誤'],0,'# 後面是寫給人看的註解，電腦不會執行。所以只會顯示 OK。'),
+ Q('邏輯題','Python 通常依照什麼順序執行程式？','',['由上到下、一行一行','由下到上','隨機執行'],0,'電腦像看書一樣，從第一行開始往下執行。')]},
+{id:'p2',title:'print 輸出',tip:'print(…) 可以把內容顯示出來。\n文字要用引號包起來："你好"；數字不用引號。',qs:[
+ FL('要顯示 Hello，空格該填什麼？','___("Hello")',['print','show','say'],'print','Python 用 print 顯示內容。show 和 say 在 Python 裡不是顯示指令。'),
+ Q('程式閱讀','會顯示幾行？','print("A")\nprint("B")',['2 行：A、B','1 行：AB','0 行'],0,'每個 print 預設會換行，所以 A 和 B 各一行。'),
+ Q('除錯題','這段程式哪裡錯了？','print("Hello)',['少了右邊的引號','print 不能小寫','括號太多'],0,'文字要用成對的引號包住。正確寫法：print("Hello")'),
+ Q('程式閱讀','執行後會顯示什麼？','print(1+2)',['3','1+2','12'],0,'沒有引號時，Python 會先計算 1+2 = 3 再顯示。'),
+ Q('程式閱讀','執行後會顯示什麼？','print("1+2")',['1+2','3','錯誤'],0,'有引號就是「文字」，會原封不動顯示 1+2。')]},
+{id:'p3',title:'變數',tip:'變數像貼了名字的盒子，可以放資料進去：\nage = 18  → 把 18 放進叫 age 的盒子。\n= 是「放進去」，不是數學的等於。',qs:[
+ Q('選擇題','age = 18 是什麼意思？','age = 18',['把 18 存進名為 age 的變數','age 等於 18 歲的證明','顯示 18'],0,'= 在程式裡是「指定」：把右邊的值放進左邊的變數。'),
+ Q('程式閱讀','執行後會顯示什麼？','x = 5\nx = x + 1\nprint(x)',['6','5','51'],0,'x 先是 5，再把 x+1（=6）放回 x，所以顯示 6。'),
+ FL('想顯示 score 裡的數字 10，空格該填什麼？','score = 10\nprint(___)',['score','"score"','10.0'],'score','不加引號是「變數 score 的內容」(10)；加引號會顯示文字 score。'),
+ Q('除錯題','這行為什麼會錯？','2name = "Amy"',['變數名稱不能用數字開頭','不能用 Amy','少了 print'],0,'變數名稱可以含數字，但不能以數字開頭，例如 name2 就可以。'),
+ Q('程式閱讀','執行後會顯示什麼？','a = 3\nb = a\na = 7\nprint(b)',['3','7','10'],0,'b = a 是把「當時的 3」複製給 b。之後 a 變成 7，b 仍然是 3。')]},
+{id:'p4',title:'資料型別',tip:'常見型別：\nint 整數 (3)、float 小數 (3.14)、str 文字 ("Hi")、bool 真假 (True / False)。',qs:[
+ Q('選擇題','3.14 是哪一種型別？','',['float（小數）','int（整數）','str（文字）'],0,'有小數點的數字是 float。'),
+ Q('選擇題','"42" 是哪一種型別？','x = "42"',['str（文字）','int（整數）','bool（真假）'],0,'有加引號的都是文字，就算內容看起來像數字。'),
+ Q('程式閱讀','執行後會顯示什麼？','print("3" + "4")',['34','7','錯誤'],0,'文字相加是「接在一起」，不是算數，所以是 34。'),
+ FL('想把文字 "10" 變成整數再加 5，空格該填什麼？','n = ___("10")\nprint(n + 5)',['int','str','print'],'int','int() 可以把文字轉成整數，結果是 15。'),
+ Q('選擇題','下列哪一個是 bool？','',['True','"True2"','1.5'],0,'bool 只有 True 與 False 兩種值（首字母要大寫）。')]},
+{id:'p5',title:'運算子',tip:'+ - * / 加減乘除\n// 整除　% 餘數　** 次方\n== 是「比較是否相等」，= 是「放進變數」。',qs:[
+ Q('程式閱讀','執行後會顯示什麼？','print(7 // 2)',['3','3.5','4'],0,'// 是整除，只留商：7 ÷ 2 = 3 餘 1。'),
+ Q('程式閱讀','執行後會顯示什麼？','print(7 % 2)',['1','3','0'],0,'% 是取餘數：7 ÷ 2 = 3 餘 1。'),
+ Q('程式閱讀','執行後會顯示什麼？','print(2 ** 3)',['8','6','5'],0,'** 是次方：2 × 2 × 2 = 8。'),
+ Q('程式閱讀','執行後會顯示什麼？','print(10 / 4)',['2.5','2','2.0'],0,'/ 是一般除法，結果是小數 2.5。'),
+ Q('除錯題','哪裡寫錯了？','x = 3\nif x = 3:\n    print("OK")',['比較要用 ==，不是 =','少了 print','x 不能是 3'],0,'if 後面要「比較」，要用 ==。正確：if x == 3:')]},
+{id:'p6',title:'條件判斷',tip:'if 條件: 做事\nelif 另一個條件: 做別的事\nelse: 其他情況\n冒號 : 與縮排（四個空格）很重要！',qs:[
+ Q('程式閱讀','執行後會顯示什麼？','x = 10\nif x > 5:\n    print("大")\nelse:\n    print("小")',['大','小','大小'],0,'10 > 5 成立，所以執行 if 底下的 print("大")。'),
+ FL('分數沒及格時要顯示「加油」，空格該填什麼？','score = 50\nif score >= 60:\n    print("及格")\n___:\n    print("加油")',['else','elif','then'],'else','條件不成立的其他情況用 else（後面直接接冒號）。'),
+ Q('除錯題','這段程式哪裡錯了？','x = 5\nif x > 3\n    print("OK")',['if 那行少了冒號 :','x 不能是 5','print 要大寫'],0,'if 條件後面一定要加冒號。正確：if x > 3:'),
+ Q('程式閱讀','執行後會顯示什麼？','n = 0\nif n > 0:\n    print("正")\nelif n < 0:\n    print("負")\nelse:\n    print("零")',['零','正','負'],0,'0 不大於 0、也不小於 0，兩個條件都不成立，所以走 else。'),
+ Q('邏輯題','age = 20，下列式子的結果是？','age = 20\nprint(age >= 18 and age < 65)',['True','False','20'],0,'and 要兩邊都成立：20 ≥ 18 成立、20 < 65 也成立，所以是 True。')]},
+{id:'p7',title:'迴圈',tip:'for 迴圈：重複做固定次數。\nrange(3) 會產生 0、1、2。\nwhile 迴圈：條件成立就一直做。',qs:[
+ Q('程式閱讀','會依序顯示什麼？','for i in range(3):\n    print(i)',['0 1 2','1 2 3','0 1 2 3'],0,'range(3) 從 0 開始、共 3 個數字：0、1、2。'),
+ Q('程式閱讀','執行後會顯示什麼？','total = 0\nfor i in range(1, 4):\n    total = total + i\nprint(total)',['6','4','10'],0,'range(1,4) 是 1、2、3，加起來 = 6。'),
+ FL('數字大於 0 就一直做，空格該填什麼？','n = 3\n___ n > 0:\n    print(n)\n    n = n - 1',['while','for','if'],'while','條件成立就重複的是 while。這裡會顯示 3、2、1。'),
+ Q('除錯題','這個迴圈有什麼問題？','n = 3\nwhile n > 0:\n    print(n)',['n 一直不變，會永遠跑下去','少了 for','print 不能放在裡面'],0,'迴圈裡沒有讓 n 變小，條件永遠成立。要加上 n = n - 1。'),
+ Q('邏輯題','想顯示 5 次 Hi，最適合用哪個？','',['for i in range(5): print("Hi")','if 5: print("Hi")','print("Hi" * 0)'],0,'固定次數重複，用 for + range(5)。','')]},
+{id:'p8',title:'清單 list',tip:'清單用中括號：fruits = ["蘋果","香蕉"]\n位置（索引）從 0 開始！fruits[0] 是第一個。\nfruits[-1] 是最後一個。',qs:[
+ Q('程式閱讀','執行後會顯示什麼？','f = ["a", "b", "c"]\nprint(f[0])',['a','b','0'],0,'索引從 0 開始，f[0] 是第一個元素 a。'),
+ Q('程式閱讀','執行後會顯示什麼？','print(len([1, 2, 3, 4]))',['4','3','5'],0,'len() 會算出清單有幾個元素。'),
+ FL('想在清單最後加入 3，空格該填什麼？','nums = [1, 2]\nnums.___(3)\nprint(nums)',['append','add','insert3'],'append','append 會把新元素加到清單最後，結果是 [1, 2, 3]。'),
+ Q('程式閱讀','執行後會顯示什麼？','f = ["apple", "banana", "cherry"]\nprint(f[-1])',['cherry','apple','banana'],0,'索引 -1 代表最後一個元素。'),
+ Q('除錯題','為什麼會出現 IndexError？','nums = [1, 2, 3]\nprint(nums[3])',['3 個元素的最大索引是 2','nums 不能放數字','print 少了引號'],0,'索引從 0 開始：0、1、2。沒有 nums[3]，所以錯誤。')]},
+{id:'p9',title:'函式',tip:'函式是「可重複使用的小程式」。\ndef 名稱(參數): 定義它\nreturn 把結果交回去\n名稱() 呼叫它。',qs:[
+ Q('選擇題','def 用來做什麼？','',['定義一個函式','刪除變數','顯示文字'],0,'def 是 define（定義）的縮寫。'),
+ Q('程式閱讀','執行後會顯示什麼？','def add(a, b):\n    return a + b\n\nprint(add(2, 3))',['5','23','add'],0,'add(2,3) 把 2、3 交給函式，回傳 2+3 = 5。'),
+ FL('定義 hi 之後，要怎麼呼叫它？','def hi():\n    print("Hi")\n\n___',['hi()','def hi','print hi'],'hi()','函式名稱後面加括號就是呼叫：hi()'),
+ Q('除錯題','這段程式哪裡錯了？','def hi():\nprint("Hi")',['函式內容需要縮排','def 要大寫','少了 return'],0,'函式裡的內容要縮排（通常 4 個空格），Python 才知道它屬於函式。'),
+ Q('程式閱讀','執行後會顯示什麼？','def f(x):\n    return x * 2\n\nprint(f(f(2)))',['8','4','2'],0,'先算 f(2)=4，再算 f(4)=8。')]},
+{id:'p10',title:'基礎邏輯',tip:'把前面學的組合起來：\n想清楚步驟 → 用變數記住資料 → 用 if 判斷、用 for 重複。',qs:[
+ Q('邏輯題','執行後會顯示什麼？','a = 3\nb = 8\nif a > b:\n    print(a)\nelse:\n    print(b)',['8','3','11'],0,'a > b 不成立，所以走 else，顯示較大的 b = 8。'),
+ Q('邏輯題','n = 10，用什麼判斷 n 是偶數？','',['n % 2 == 0','n // 2 == 1','n * 2 == 0'],0,'偶數除以 2 餘數是 0，所以用 n % 2 == 0。'),
+ Q('程式閱讀','執行後會顯示什麼？','count = 0\nfor i in range(5):\n    if i % 2 == 0:\n        count = count + 1\nprint(count)',['3','2','5'],0,'i 是 0,1,2,3,4；偶數有 0、2、4，共 3 個。'),
+ Q('除錯題','為什麼會出現 NameError？','for i in range(3):\n    total = total + i\nprint(total)',['total 沒有先設成 0','range 寫錯','print 位置錯'],0,'要累加，必須先建立變數：total = 0，再放進迴圈。'),
+ Q('邏輯題','想算 1 到 10 的總和，需要什麼？','',['一個變數記總和＋一個迴圈','只要 print','只要 if'],0,'用變數 total = 0 記住累計，再用 for 把 1~10 一個一個加進去。')]}
+];
+
+/* ---------- 題庫：英文 ---------- */
+const M=(pairs,why)=>({t:'match',k:'單字配對',q:'把英文和中文配成一對',pairs,why});
+const FE=(zh,sent,opts,a,why)=>({t:'fill',en:1,k:'句子填空',q:'選出最適合的單字',zh,code:sent,opts,a,why});
+const LS=(say,opts,a,hint,why)=>({t:'listen',k:'聽力選擇',q:'聽一聽，選出聽到的句子',say,opts,a,hint,why});
+const RD=(passage,zh,q,opts,a,why)=>({t:'choice',en:1,k:'短文閱讀',q,passage,zh,opts,a,why});
+const SP=(say,zh)=>({t:'speak',k:'短句跟讀',q:'聽一聽，再大聲唸一次',say,zh});
+const EN=[
+{id:'e1',title:'職場',tip:'職場常見單字：\ndeadline 截止期限、colleague 同事、supervisor 主管、promotion 升遷。',qs:[
+ M([['deadline','截止期限'],['colleague','同事'],['supervisor','主管'],['promotion','升遷']],'deadline＝截止期限；colleague＝同事；supervisor＝主管；promotion＝升遷。'),
+ FE('請在截止期限前交出報告。','Please submit the report before the ___.',['deadline','promotion','colleague'],'deadline','before the deadline＝在截止期限前。'),
+ LS('I will be working from home tomorrow.',['I will be working from home tomorrow.','I was working at the office yesterday.','We will have lunch together tomorrow.'],0,'有人說明天的工作地點。提示：work from home＝在家工作。','聽到 working from home 和 tomorrow：明天在家工作。'),
+ RD('Hi team, the client meeting has moved from Monday to Wednesday at 3 p.m. Please update your calendars.','嗨團隊，客戶會議從週一改到週三下午三點，請更新你們的行事曆。','客戶會議改到什麼時候？',['週三下午 3 點','週一下午 3 點','週三早上 3 點'],0,'文中 moved from Monday to Wednesday at 3 p.m.＝從週一改到週三下午三點。'),
+ FE('我的主管同意了我的請假。','My ___ approved my leave request.',['supervisor','deadline','invoice'],'supervisor','能「批准」請假的人是主管 supervisor。'),
+ SP('Could you send me the schedule?','你可以把時間表寄給我嗎？')]},
+{id:'e2',title:'交通',tip:'交通常見單字：\ncommute 通勤、delay 延誤、platform 月台、fare 車資、transfer 轉乘。',qs:[
+ M([['commute','通勤'],['delay','延誤'],['platform','月台'],['fare','車資']],'commute＝通勤；delay＝延誤；platform＝月台；fare＝車資。'),
+ FE('由於大雨，火車誤點了。','The train was ___ because of heavy rain.',['delayed','boarded','reserved'],'delayed','因為大雨造成「誤點」，用 delayed。'),
+ LS('The next train arrives at platform three.',['The next train arrives at platform three.','The last bus leaves at three.','The train station is closed today.'],0,'廣播說下一班車從幾號月台進站。提示：platform＝月台。','platform three＝三號月台。'),
+ RD('Due to a signal problem, Line 2 trains are running 10 minutes late. Passengers can transfer to Line 5 at Central Station.','因號誌問題，2 號線誤點 10 分鐘，乘客可以在中央站轉乘 5 號線。','乘客可以怎麼做？',['在中央站轉乘 5 號線','改搭計程車','等到明天'],0,'文中 transfer to Line 5 at Central Station＝在中央站轉乘 5 號線。'),
+ FE('我每天通勤要花四十分鐘。','My daily ___ takes forty minutes.',['commute','receipt','agenda'],'commute','daily commute＝每天的通勤。'),
+ SP('Where can I buy a ticket?','我可以在哪裡買票？')]},
+{id:'e3',title:'旅遊',tip:'旅遊常見單字：\nreservation 預約、luggage 行李、itinerary 行程、boarding pass 登機證、customs 海關。',qs:[
+ M([['reservation','預約、訂位'],['luggage','行李'],['itinerary','行程表'],['customs','海關']],'reservation＝預約；luggage＝行李；itinerary＝行程表；customs＝海關。'),
+ FE('我訂了一間靠近車站的飯店。','I made a hotel ___ near the station.',['reservation','promotion','refund'],'reservation','make a reservation＝訂位／預約。'),
+ LS('Please have your boarding pass ready.',['Please have your boarding pass ready.','Please leave your luggage here.','Please show your receipt.'],0,'機場人員請你準備某樣東西。提示：boarding pass＝登機證。','boarding pass ready＝準備好登機證。'),
+ RD('Welcome to Taipei! Your hotel shuttle leaves from Exit B every 30 minutes. Check-in starts at 3 p.m.','歡迎來到台北！飯店接駁車每 30 分鐘從 B 出口發車，下午 3 點開始辦理入住。','接駁車多久一班？',['每 30 分鐘','每 3 小時','每小時'],0,'every 30 minutes＝每 30 分鐘。'),
+ FE('請把行李放在這裡。','Please leave your ___ here.',['luggage','agenda','invoice'],'luggage','能「放在這裡」的是行李 luggage。'),
+ SP('Is breakfast included?','有包含早餐嗎？')]},
+{id:'e4',title:'購物',tip:'購物常見單字：\nrefund 退款、receipt 收據、discount 折扣、warranty 保固、exchange 換貨。',qs:[
+ M([['refund','退款'],['receipt','收據'],['discount','折扣'],['warranty','保固']],'refund＝退款；receipt＝收據；discount＝折扣；warranty＝保固。'),
+ FE('如果你有收據，可以退款。','You can get a ___ if you have the receipt.',['refund','deadline','platform'],'refund','get a refund＝拿回退款。'),
+ LS('Is this item still in stock?',['Is this item still in stock?','Is this store still open?','Is this price the final one?'],0,'顧客在問商品的庫存。提示：in stock＝有現貨。','in stock＝有現貨。'),
+ RD('Summer Sale! Take 20% off all shoes this weekend only. Online orders over $50 get free shipping.','夏季特賣！本週末所有鞋子 8 折。線上訂單超過 50 美元免運費。','怎樣可以免運費？',['線上訂單超過 $50','買任何一雙鞋','只限週末到店'],0,'文中 Online orders over $50 get free shipping。注意 20% off 是折扣，不是免運條件。'),
+ FE('這支手機有一年保固。','This phone comes with a one-year ___.',['warranty','itinerary','commute'],'warranty','保固的英文是 warranty。'),
+ SP('Do you have this in a larger size?','這個有大一點的尺寸嗎？')]},
+{id:'e5',title:'會議',tip:'會議常見單字：\nagenda 議程、minutes 會議紀錄、postpone 延後、attend 出席、proposal 提案、budget 預算。',qs:[
+ M([['agenda','議程'],['postpone','延後'],['proposal','提案'],['budget','預算']],'agenda＝議程；postpone＝延後；proposal＝提案；budget＝預算。'),
+ FE('會議延到下週。','The meeting was ___ until next week.',['postponed','attended','shipped'],'postponed','延後到某個時間用 postpone（過去式 postponed）。'),
+ LS('Let us go over the agenda first.',['Let us go over the agenda first.','Let us order lunch first.','Let us leave the meeting early.'],0,'主持人在說會議一開始要做什麼。提示：agenda＝議程。','go over the agenda＝先看一遍議程。'),
+ RD('The budget meeting starts at 10 a.m. in Room B. Please bring your department proposals and be on time.','預算會議上午 10 點在 B 會議室開始，請帶你們部門的提案並準時。','與會者要帶什麼？',['部門提案','午餐','筆記型電腦充電器'],0,'文中 bring your department proposals＝帶部門提案。'),
+ FE('你可以出席下週的會議嗎？','Can you ___ the meeting next week?',['attend','refund','board'],'attend','attend a meeting＝出席會議。'),
+ SP('I would like to make a suggestion.','我想提出一個建議。')]},
+{id:'e6',title:'電子郵件',tip:'電子郵件常見單字：\nattachment 附件、inquiry 詢問、forward 轉寄、reply 回覆、regards 敬上。',qs:[
+ M([['attachment','附件'],['inquiry','詢問'],['forward','轉寄'],['regards','敬上（結尾語）']],'attachment＝附件；inquiry＝詢問；forward＝轉寄；regards＝敬上。'),
+ FE('請查看附件的檔案。','Please see the file in the ___.',['attachment','warranty','platform'],'attachment','email 裡附的檔案叫 attachment。'),
+ LS('Thank you for your quick reply.',['Thank you for your quick reply.','Thank you for your kind invitation.','Thank you for the new schedule.'],0,'有人感謝你很快做了一件事。提示：reply＝回覆。','quick reply＝快速回覆。'),
+ RD('Dear Ms. Lin, Thank you for your inquiry. I have attached our price list. Please let me know if you have any questions. Best regards, Tom','林小姐您好，感謝您的詢問。我已附上價目表，有任何問題請告訴我。湯姆敬上。','湯姆在信裡附了什麼？',['價目表','合約','旅遊行程'],0,'文中 I have attached our price list＝附上價目表。'),
+ FE('我會把這封信轉寄給你。','I will ___ this email to you.',['forward','postpone','exchange'],'forward','forward an email＝轉寄郵件。'),
+ SP('I am writing to follow up on my request.','我寫信是想追蹤我之前的請求。')]}
+];
+
+/* ---------- 貼紙 ---------- */
+const SHAPES={
+ star:'<path d="M50 8 L61 38 L93 38 L67 57 L77 88 L50 69 L23 88 L33 57 L7 38 L39 38Z"/>',
+ heart:'<path d="M50 88 C10 60 8 30 28 20 C40 14 50 24 50 32 C50 24 60 14 72 20 C92 30 90 60 50 88Z"/>',
+ cloud:'<path d="M24 76 C6 76 6 48 28 48 C28 26 60 22 66 42 C88 38 98 70 78 76Z"/>',
+ gem:'<path d="M28 18 H72 L92 42 L50 90 L8 42Z"/>',
+ moon:'<path d="M62 8 A42 42 0 1 0 92 62 A32 32 0 1 1 62 8Z"/>',
+ bolt:'<path d="M58 6 L22 54 H46 L38 94 L78 40 H54Z"/>',
+ leaf:'<path d="M12 86 C8 40 40 10 90 12 C92 62 60 92 12 86Z"/>',
+ flag:'<path d="M20 8 H30 V92 H20Z M30 12 H84 L70 34 L84 56 H30Z"/>',
+ shield:'<path d="M50 6 L90 20 V50 C90 72 72 86 50 95 C28 86 10 72 10 50 V20Z"/>',
+ crown:'<path d="M10 78 L14 28 L36 52 L50 18 L64 52 L86 28 L90 78Z"/>',
+ flower:'<g><circle cx="50" cy="22" r="19"/><circle cx="78" cy="42" r="19"/><circle cx="68" cy="74" r="19"/><circle cx="32" cy="74" r="19"/><circle cx="22" cy="42" r="19"/></g>',
+ drop:'<path d="M50 6 C80 40 90 54 90 66 A40 40 0 0 1 10 66 C10 54 20 40 50 6Z"/>'
+};
+const STK=[
+ ['py1','第一行程式','py','shape','star','#4F8CFF','Python 任務累計 1 天','py',1],
+ ['py2','變數小幫手','py','gem','#5FA8FF','Python 任務累計 2 天','py',2],
+ ['py3','條件偵探','py','shield','#3D7BEA','Python 任務累計 3 天','py',3],
+ ['py5','迴圈跑跑','py','bolt','#6C9BFF','Python 任務累計 5 天','py',5],
+ ['py7','清單收藏家','py','leaf','#2FA58B','Python 任務累計 7 天','py',7],
+ ['py10','函式魔法師','py','crown','#7A6CF0','Python 任務累計 10 天','py',10],
+ ['en1','開口說 Hello','en','cloud','#FF8A5B','英文任務累計 1 天','en',1],
+ ['en2','單字小蜜蜂','en','flower','#FFB534','英文任務累計 2 天','en',2],
+ ['en3','通勤聽力員','en','drop','#FF7FA8','英文任務累計 3 天','en',3],
+ ['en5','會議小達人','en','flag','#E5683A','英文任務累計 5 天','en',5],
+ ['en7','信件快手','en','moon','#F29A2E','英文任務累計 7 天','en',7],
+ ['en10','旅行好夥伴','en','heart','#FF6B8E','英文任務累計 10 天','en',10],
+ ['both1','雙倍開心','both','star','#FFB534','同一天完成 Python 與英文','both',1],
+ ['both3','雙星閃閃','both','gem','#FF7FA8','累計 3 天同時完成兩種任務','both',3],
+ ['both5','雙人舞','both','flower','#4FC3A1','累計 5 天同時完成兩種任務','both',5],
+ ['both7','全勤雙冠','both','crown','#FFB534','累計 7 天同時完成兩種任務','both',7],
+ ['s3','三天好習慣','streak','leaf','#2FB67C','連續學習 3 天','streak',3],
+ ['s7','一週不間斷','streak','bolt','#FF8A5B','連續學習 7 天','streak',7],
+ ['s14','兩週守護','streak','shield','#7A6CF0','連續學習 14 天','streak',14]
+].map(a=>{ // 統一欄位（第 4 欄可能省略 'shape' 字樣）
+  if(a[3]==='shape') a=[a[0],a[1],a[2],a[4],a[5],a[6],a[7],a[8]];
+  return {id:a[0],name:a[1],grp:a[2],shape:a[3],color:a[4],cond:a[5],stat:a[6],n:a[7]};
+});
+function stickerSVG(s,locked){
+  const badge={py:'&lt;/&gt;',en:'Aa',both:'★',streak:'♥'}[s.grp];
+  const fill=locked?'#D9CDB0':s.color;
+  return `<svg viewBox="0 0 100 100"><g fill="${fill}" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">${SHAPES[s.shape]}</g>`+
+   (locked?`<text x="50" y="62" text-anchor="middle" font-size="34" font-weight="900" fill="#fff">?</text>`:
+   `<circle cx="40" cy="48" r="4" fill="#2B2D42"/><circle cx="60" cy="48" r="4" fill="#2B2D42"/><path d="M42 58 Q50 66 58 58" fill="none" stroke="#2B2D42" stroke-width="3.5" stroke-linecap="round"/><circle cx="33" cy="56" r="4" fill="#fff" opacity=".45"/><circle cx="67" cy="56" r="4" fill="#fff" opacity=".45"/>
+    <text x="50" y="82" text-anchor="middle" font-size="15" font-weight="900" fill="#fff" stroke="#2B2D42" stroke-width="2.4" paint-order="stroke" style="paint-order:stroke">${badge}</text>`)+`</svg>`;
+}
+
+/* ---------- 摸摸（原創角色） ---------- */
+const COLORS={sun:['#FFD35C','#F2B01E'],mint:['#7EDDB8','#37B98D'],lilac:['#C9B5FF','#9D82F0']};
+function mascot(size=120,mood='happy',color){
+  const c=COLORS[color||(S&&S.profile.color)||'sun'];
+  const mouth=mood==='cheer'?'<path d="M40 66 Q50 80 60 66 Z" fill="#7A2E3A"/>':'<path d="M42 66 Q50 74 58 66" fill="none" stroke="#2B2D42" stroke-width="3.5" stroke-linecap="round"/>';
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100">
+  <ellipse cx="50" cy="94" rx="26" ry="5" fill="#000" opacity=".1"/>
+  <path d="M24 34 L20 8 L42 24Z" fill="${c[1]}"/><path d="M76 34 L80 8 L58 24Z" fill="${c[1]}"/>
+  <path d="M25 30 L23 14 L36 24Z" fill="#FFB5C8"/><path d="M75 30 L77 14 L64 24Z" fill="#FFB5C8"/>
+  <ellipse cx="50" cy="58" rx="38" ry="34" fill="${c[0]}"/>
+  <ellipse cx="50" cy="66" rx="24" ry="20" fill="#FFF8E6"/>
+  <circle cx="36" cy="50" r="6" fill="#2B2D42"/><circle cx="64" cy="50" r="6" fill="#2B2D42"/>
+  <circle cx="38" cy="48" r="2" fill="#fff"/><circle cx="66" cy="48" r="2" fill="#fff"/>
+  <ellipse cx="25" cy="62" rx="6" ry="4" fill="#FF8FA9" opacity=".6"/><ellipse cx="75" cy="62" rx="6" ry="4" fill="#FF8FA9" opacity=".6"/>
+  ${mouth}
+  <path d="M14 76 Q50 92 86 76 L84 86 Q50 100 16 86Z" fill="#FF7FA8"/>
+  <circle cx="50" cy="12" r="5" fill="#FF7FA8"/><path d="M50 17 V26" stroke="${c[1]}" stroke-width="3"/>
+  </svg>`;
+}
+
+/* ---------- 圖示 ---------- */
+const IC={
+ home:'<path d="M4 13 L14 4 L24 13 V24 H17 V16 H11 V24 H4Z" fill="currentColor"/>',
+ py:'<path d="M9 8 L3 14 L9 20 M19 8 L25 14 L19 20 M16 5 L12 23" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+ en:'<text x="14" y="21" text-anchor="middle" font-size="18" font-weight="900" fill="currentColor">Aa</text>',
+ stk:'<path d="M14 3 L17.5 10.5 L25 11.4 L19.5 16.6 L21 24 L14 20.4 L7 24 L8.5 16.6 L3 11.4 L10.5 10.5Z" fill="currentColor"/>',
+ me:'<circle cx="14" cy="9" r="5.5" fill="currentColor"/><path d="M4 25 C4 17 24 17 24 25Z" fill="currentColor"/>',
+ flame:'<path d="M12 2 C13 7 19 9 19 15 A7 7 0 0 1 5 15 C5 11 8 10 8 6 C10 7 11 5 12 2Z" fill="#FF8A5B"/><path d="M12 11 C13 14 16 14 16 17 A4 4 0 0 1 8 17 C8 14 11 14 12 11Z" fill="#FFD35C"/>',
+ star:'<path d="M12 2 L15 9 L22 9.5 L16.6 14.2 L18.3 21.5 L12 17.7 L5.7 21.5 L7.4 14.2 L2 9.5 L9 9Z" fill="#FFB534"/>',
+ spk:'<path d="M3 9 H8 L14 4 V22 L8 17 H3Z" fill="currentColor"/><path d="M18 9 Q22 13 18 17 M21 6 Q28 13 21 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>',
+ mic:'<rect x="9" y="3" width="8" height="14" rx="4" fill="currentColor"/><path d="M5 12 Q5 21 13 21 Q21 21 21 12 M13 21 V25" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>',
+ check:'<path d="M6 13 L11 18 L19 8" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'
+};
+const ico=(n,s=28,vb='0 0 28 28')=>`<svg width="${s}" height="${s}" viewBox="${vb}">${IC[n]}</svg>`;
+const icoS=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24">${IC[n]}</svg>`;
+
+/* ---------- 狀態 ---------- */
+const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return day(d)};
+const fresh=()=>({v:1,profile:null,progress:{py:{},en:{}},xp:0,streak:0,lastDay:'',days:{},stickers:{},settings:{rate:.9,font:0}});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const MODS={py:{name:'Python',units:PY,cls:'',ic:'py'},en:{name:'英文',units:EN,cls:'en',ic:'en'}};
+const goal=()=>S.profile?S.profile.goal:1;
+const dd=(d,m)=>(S.days[d]&&S.days[d][m])||0;
+const taskDone=(d,m)=>dd(d,m)>=goal();
+const effStreak=()=>(S.lastDay===day()||S.lastDay===ago(1))?S.streak:0;
+const level=()=>Math.floor(S.xp/100)+1;
+function stats(){
+  let py=0,en=0,both=0;
+  for(const d in S.days){const a=taskDone(d,'py'),b=taskDone(d,'en');if(a)py++;if(b)en++;if(a&&b)both++}
+  return {py,en,both,streak:effStreak()};
+}
+function nextUnit(m){const u=MODS[m].units,p=S.progress[m];for(let i=0;i<u.length;i++)if(!(p[u[i].id]&&p[u[i].id].done))return i;return -1}
+const doneCount=m=>MODS[m].units.filter(u=>S.progress[m][u.id]&&S.progress[m][u.id].done).length;
+
+/* ---------- 工具 ---------- */
+let toastT;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2200)}
+function setFont(){document.documentElement.style.setProperty('--fs',['17px','19px','21px'][S.settings.font]||'17px')}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function stopSay(){if(window.speechSynthesis)speechSynthesis.cancel()}
+function say(text,slow){
+  if(!('speechSynthesis' in window)){toast('這個瀏覽器不支援語音，請看文字內容');return}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=slow?.55:S.settings.rate;
+  const v=speechSynthesis.getVoices().find(v=>/^en[-_]US/i.test(v.lang));if(v)u.voice=v;
+  speechSynthesis.speak(u);
+}
+const PRAISE=['答對了，太棒了！','好厲害！','完全正確！','你越來越熟了！','漂亮！繼續保持！'];
+const SOFT=['差一點點！','沒關係，這題很容易搞混','再看一次就會了！','很接近了，一起看答案'];
+
+/* ---------- 路由與畫面 ---------- */
+let page='home',sess=null;
+function go(p){page=p;sess=null;stopSay();render();window.scrollTo(0,0)}
+function render(){
+  setFont();
+  $('#fb').classList.remove('show');
+  if(!S.profile){return renderOnboard()}
+  const tabs=$('#tabs');
+  if(page==='quiz'||page==='result'||page==='intro'){tabs.style.display='none'}
+  else{
+    tabs.style.display='flex';
+    const T=[['home','首頁','home'],['py','Python','py'],['en','英文','en'],['stk','貼紙','stk'],['me','我的','me']];
+    tabs.innerHTML=T.map(t=>`<button class="${page===t[0]?'on':''}" onclick="go('${t[0]}')"><span class="ti">${ico(t[2])}</span>${t[1]}</button>`).join('');
+  }
+  const app=$('#app');
+  app.className='fade';
+  app.style.padding=(page==='quiz'||page==='intro')?'0':'';
+  app.innerHTML=({home:vHome,py:()=>vMap('py'),en:()=>vMap('en'),stk:vStk,me:vMe,quiz:vQuiz,result:vResult,intro:vIntro})[page]();
+  setTimeout(()=>app.className='',300);
+}
+
+/* ---- 首次設定 ---- */
+let ob={step:0,name:'',color:'sun',goal:1,start:'py'};
+function renderOnboard(){
+  $('#tabs').style.display='none';
+  const a=$('#app');a.style.padding='';
+  let h='';
+  if(ob.step===0){
+    h=`<div class="center" style="padding-top:8vh"><div class="big">${mascot(170,'cheer','sun')}</div>
+    <h1 class="h1" style="font-size:2rem;margin-top:8px">Touch</h1>
+    <p style="margin:10px 0 28px;font-size:1.15rem;font-weight:700">嗨！我是摸摸 👋<br>每天通勤 5 分鐘，<br>我陪你一起學 Python 和英文。</p>
+    <button class="btn warm" onclick="ob.step=1;render()">開始囉</button>
+    <p class="sub" style="margin-top:14px">不用註冊，30 秒就能開始第一題</p></div>`;
+  }else if(ob.step===1){
+    h=`<div class="center" style="padding-top:4vh"><div class="big">${mascot(130,'happy',ob.color)}</div>
+    <h2 class="h1" style="margin:8px 0 16px">怎麼稱呼你呢？</h2>
+    <input class="txt" id="nm" maxlength="8" placeholder="輸入暱稱（可跳過）" value="${esc(ob.name)}" oninput="ob.name=this.value">
+    <p class="sub" style="margin:18px 0 8px">選一個摸摸的顏色</p>
+    <div class="row" style="justify-content:center;gap:18px">${Object.keys(COLORS).map(k=>`<button class="swatch ${ob.color===k?'on':''}" style="background:${COLORS[k][0]}" onclick="ob.color='${k}';render()" aria-label="${k}"></button>`).join('')}</div>
+    <div style="height:28px"></div><button class="btn warm" onclick="ob.step=2;render()">下一步</button></div>`;
+  }else{
+    h=`<div style="padding-top:2vh"><div class="center">${mascot(110,'happy',ob.color)}<h2 class="h1" style="margin:6px 0 4px">想怎麼練習？</h2></div>
+    <p class="h2" style="margin-top:14px">每天每個模組練幾關？</p>
+    <div class="seg"><button class="${ob.goal===1?'on':''}" onclick="ob.goal=1;render()">1 關<br><small>約 5 分鐘</small></button><button class="${ob.goal===2?'on':''}" onclick="ob.goal=2;render()">2 關<br><small>約 10 分鐘</small></button></div>
+    <p class="h2">先從哪一個開始？</p>
+    <div class="seg"><button class="${ob.start==='py'?'on':''}" onclick="ob.start='py';render()">Python<br><small>程式入門</small></button><button class="${ob.start==='en'?'on':''}" onclick="ob.start='en';render()">英文<br><small>多益 600–800</small></button></div>
+    <div style="height:22px"></div><button class="btn warm" onclick="finishOb()">出發！試玩第一關</button></div>`;
+  }
+  a.innerHTML=h;
+}
+function finishOb(){
+  S.profile={name:(ob.name||'').trim()||'小夥伴',color:ob.color,goal:ob.goal,startMod:ob.start,createdAt:day()};
+  save();startLesson(ob.start,0);
+}
+
+/* ---- 首頁 ---- */
+function vHome(){
+  const d=day(),st=effStreak(),pd=taskDone(d,'py'),ed=taskDone(d,'en');
+  const msg=pd&&ed?'今天兩項都完成了，你超棒的！':(pd||ed)?'已經完成一項，再一關就有雙星獎勵囉！':st===0&&S.lastDay?'歡迎回來！今天從一個小練習重新開始吧。':'今天先從一個小練習開始吧！';
+  const nm=nextTarget();
+  const bar=m=>{const n=doneCount(m),t=MODS[m].units.length;return `<div class="row between" style="margin-bottom:6px"><b>${MODS[m].name}</b><span class="sub">${n} / ${t} 關</span></div><div class="bar ${MODS[m].cls}"><i style="width:${n/t*100}%"></i></div>`};
+  const task=(m,sub)=>{const dn=taskDone(d,m);return `<button class="task ${m} ${dn?'done':''}" onclick="go('${m}')"><span class="ic">${m==='py'?'&lt;/&gt;':'Aa'}</span><span class="grow"><b>${MODS[m].name} ${goal()} 關</b><br><span class="sub">${dn?'今天完成了，貼紙已收進收藏冊':sub}</span></span><span class="tick">${dn?icoS('check',20):''}</span></button>`};
+  return `<div class="row between"><div><h1 class="h1">嗨，${esc(S.profile.name)}</h1><p class="sub">Lv.${level()} · ${S.xp} XP</p></div>
+    <span class="chip">${icoS('flame',22)}${st} 天</span></div>
+  <div class="hero" style="margin:14px 0"><div class="mascot-run">${mascot(96,pd&&ed?'cheer':'happy')}</div><div class="bubble">${msg}</div></div>
+  <h2 class="h2" style="margin-top:6px">今日任務</h2>
+  ${task('py','約 5 分鐘 · 完成得 Python 貼紙')}${task('en','約 5 分鐘 · 完成得英文貼紙')}
+  <div class="bonus ${pd&&ed?'got':''}">${icoS('star',28)}<span>${pd&&ed?'雙星獎勵已獲得！':'兩種任務都完成，可獲得額外「雙星」貼紙'}</span></div>
+  <h2 class="h2">學習進度</h2><div class="card">${bar('py')}<div style="height:14px"></div>${bar('en')}</div>
+  <div class="dock above"><button class="btn ${nm.m==='en'?'en':''}" onclick="startLesson('${nm.m}',${nm.i})">${nm.label}</button></div>
+  <div style="height:90px"></div>`;
+}
+function nextTarget(){
+  const d=day();let m;
+  if(!taskDone(d,'py')&&!taskDone(d,'en'))m=S.profile.startMod;
+  else if(!taskDone(d,'py'))m='py';else if(!taskDone(d,'en'))m='en';
+  else m=doneCount('py')<=doneCount('en')?'py':'en';
+  let i=nextUnit(m);if(i<0){m=m==='py'?'en':'py';i=nextUnit(m)}
+  if(i<0){m='py';i=0}
+  const first=!S.lastDay;
+  return {m,i,label:first?'開始第一個練習':`繼續學習 · ${MODS[m].units[i].title}`};
+}
+/* ---- 地圖 ---- */
+function vMap(m){
+  const M_=MODS[m],u=M_.units,cur=nextUnit(m),H=90+u.length*118;
+  const pts=u.map((_,i)=>[160+Math.sin(i*1.25)*92,H-70-i*118]);
+  let path='M'+pts.map(p=>p.join(' ')).join(' L');
+  // smooth
+  path='M'+pts[0].join(' ');for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],my=(a[1]+b[1])/2;path+=` C${a[0]} ${my} ${b[0]} ${my} ${b[0]} ${b[1]}`}
+  const col=m==='py'?'#4F8CFF':'#FF8A5B';
+  let nodes='';
+  u.forEach((q,i)=>{
+    const p=S.progress[m][q.id],done=p&&p.done,open=done||i===cur||(i===0),lock=!open&&!(i<=Math.max(cur,0));
+    const [x,y]=pts[i],isCur=i===cur;
+    const fill=done?'#2FB67C':lock?'#D9CDB0':col;
+    nodes+=`<g class="node" onclick="${lock?`toast('先完成前面的關卡，就會解鎖囉')`:`openUnit('${m}',${i})`}">
+      <circle cx="${x}" cy="${y+6}" r="36" fill="#000" opacity=".12"/>
+      <circle cx="${x}" cy="${y}" r="36" fill="${fill}" stroke="#fff" stroke-width="6"/>
+      <text x="${x}" y="${y+10}" text-anchor="middle" font-size="28" font-weight="900" fill="#fff">${lock?'🔒':i+1}</text>
+      <text x="${x}" y="${y+62}" text-anchor="middle" font-size="17" font-weight="800" fill="#2B2D42" stroke="#fff" stroke-width="5" paint-order="stroke">${esc(q.title)}</text>
+      ${done?[0,1,2].map(k=>`<g transform="translate(${x-30+k*22} ${y-58}) scale(.9)">${p.stars>k?IC.star:'<path d="M12 2 L15 9 L22 9.5 L16.6 14.2 L18.3 21.5 L12 17.7 L5.7 21.5 L7.4 14.2 L2 9.5 L9 9Z" fill="#fff" opacity=".6"/>'}</g>`).join(''):''}
+      ${isCur?`<g transform="translate(${x+(x>160?-100:36)} ${y-70})"><g class="mascot-run"><foreignObject width="70" height="70">${mascot(70)}</foreignObject></g></g>`:''}
+    </g>`;
+  });
+  const deco=`<g opacity=".75" fill="#fff"><ellipse cx="50" cy="60" rx="34" ry="14"/><ellipse cx="270" cy="${H/2}" rx="38" ry="14"/><ellipse cx="60" cy="${H*.7}" rx="30" ry="12"/></g>`;
+  return `<h1 class="h1">${M_.name} ${m==='py'?'學習地圖':'學習地圖'}</h1>
+  <p class="sub">${doneCount(m)} / ${u.length} 關完成 · 每關約 5 分鐘，點一關就能開始</p>
+  <div class="mapwrap ${M_.cls}"><svg viewBox="0 0 320 ${H}">${deco}<path d="${path}" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" opacity=".9"/><path d="${path}" fill="none" stroke="${col}" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/>${nodes}</svg></div>`;
+}
+function openUnit(m,i){startLesson(m,i)}
+
+/* ---- 貼紙 ---- */
+let stkTab='all';
+function vStk(){
+  const got=Object.keys(S.stickers).length,list=STK.filter(s=>stkTab==='all'||s.grp===stkTab);
+  const T=[['all','全部'],['py','Python'],['en','英文'],['both','雙星'],['streak','連續']];
+  return `<h1 class="h1">貼紙收藏冊</h1><p class="sub">已收集 ${got} / ${STK.length} 張</p>
+  <div class="bar ok" style="margin:10px 0 14px"><i style="width:${got/STK.length*100}%"></i></div>
+  <div class="tabs2" style="overflow-x:auto">${T.map(t=>`<button class="${stkTab===t[0]?'on':''}" style="white-space:nowrap;padding:10px 14px;flex:none" onclick="stkTab='${t[0]}';render()">${t[1]}</button>`).join('')}</div>
+  <div class="grid3">${list.map(s=>{const has=S.stickers[s.id];return `<div class="stk ${has?'':'lock'}" onclick="toast('${has?s.name+'｜'+S.stickers[s.id]+' 獲得':'解鎖：'+s.cond}')">${stickerSVG(s,!has)}<b>${has?s.name:'？？？'}</b><small>${has?S.stickers[s.id]:s.cond}</small></div>`}).join('')}</div>`;
+}
+/* ---- 我的 ---- */
+function vMe(){
+  const w=[];for(let i=6;i>=0;i--){const d=ago(i),o=new Date();o.setDate(o.getDate()-i);w.push({d,l:'日一二三四五六'[o.getDay()],p:dd(d,'py'),e:dd(d,'en')})}
+  const mx=Math.max(2,...w.map(x=>x.p+x.e));
+  let q=0,c=0,lessons=0;for(const d in S.days){q+=S.days[d].q||0;c+=S.days[d].c||0;lessons+=(S.days[d].py||0)+(S.days[d].en||0)}
+  const acc=q?Math.round(c/q*100):0,s=S.settings;
+  return `<h1 class="h1">學習紀錄</h1>
+  <div class="stat" style="margin-top:12px"><div class="card"><b>${effStreak()}</b><span class="sub">連續天數</span></div><div class="card"><b>Lv.${level()}</b><span class="sub">${S.xp} XP</span></div>
+  <div class="card"><b>${lessons}</b><span class="sub">完成關卡</span></div><div class="card"><b>${acc}%</b><span class="sub">累計正確率</span></div></div>
+  <h2 class="h2">最近 7 天</h2><div class="card"><div class="wk">${w.map(x=>`<div style="display:flex;flex-direction:column;justify-content:flex-end;height:100%"><i style="height:${x.p/mx*80}px"></i><i class="e" style="height:${x.e/mx*80}px;margin-top:2px;${x.e?'':'display:none'}"></i><span style="margin-top:4px">${x.l}</span></div>`).join('')}</div>
+  <p class="sub" style="margin-top:8px"><span style="color:var(--py)">■</span> Python　<span style="color:var(--en)">■</span> 英文（高度＝完成關數）</p></div>
+  <h1 class="h1" style="margin-top:26px">設定</h1>
+  <h2 class="h2" style="margin-top:12px">暱稱</h2><input class="txt" maxlength="8" value="${esc(S.profile.name)}" onchange="S.profile.name=this.value.trim()||'小夥伴';save();toast('已更新')">
+  <h2 class="h2">摸摸的顏色</h2><div class="row" style="gap:16px">${Object.keys(COLORS).map(k=>`<button class="swatch ${S.profile.color===k?'on':''}" style="background:${COLORS[k][0]}" onclick="S.profile.color='${k}';save();render()"></button>`).join('')}</div>
+  <h2 class="h2">每日目標</h2><div class="seg"><button class="${goal()===1?'on':''}" onclick="S.profile.goal=1;save();render()">每模組 1 關</button><button class="${goal()===2?'on':''}" onclick="S.profile.goal=2;save();render()">每模組 2 關</button></div>
+  <h2 class="h2">英文語速</h2><div class="seg">${[[.7,'慢'],[.9,'標準'],[1.05,'快']].map(a=>`<button class="${s.rate===a[0]?'on':''}" onclick="S.settings.rate=${a[0]};save();render();say('Good morning',0)">${a[1]}</button>`).join('')}</div>
+  <h2 class="h2">文字大小</h2><div class="seg">${['標準','大','特大'].map((n,i)=>`<button class="${s.font===i?'on':''}" onclick="S.settings.font=${i};save();render()">${n}</button>`).join('')}</div>
+  <div style="height:26px"></div><button class="btn ghost" onclick="if(confirm('確定要清除所有學習資料嗎？這個動作無法復原。')){S=fresh();ob={step:0,name:'',color:'sun',goal:1,start:'py'};save();page='home';render()}">重置所有資料</button>`;
+}
+
+/* ---- 課前重點 ---- */
+function vIntro(){
+  const {m,i}=sess,u=MODS[m].units[i];
+  return `<div style="padding:calc(16px + env(safe-area-inset-top)) 16px 140px">
+   <div class="qtop"><button class="x" onclick="go('${m}')" aria-label="返回">✕</button><div class="grow sub">${MODS[m].name} · 第 ${i+1} 關</div></div>
+   <div class="center"><div class="big mascot-run">${mascot(110,'happy')}</div><h1 class="h1">${esc(u.title)}</h1></div>
+   <div class="card" style="margin-top:16px"><span class="kind ${MODS[m].cls}">先看重點</span><p style="white-space:pre-wrap;font-weight:700;font-size:1.05rem">${esc(u.tip)}</p></div>
+   <p class="sub center" style="margin-top:12px">共 ${u.qs.length} 題，約 5 分鐘。答錯也沒關係，我會陪你看解析。</p>
+   <div class="dock"><button class="btn ${MODS[m].cls}" onclick="beginQuiz()">開始練習</button></div></div>`;
+}
+function startLesson(m,i){
+  const u=MODS[m].units[i];
+  const qs=u.qs.map(q=>{
+    q=JSON.parse(JSON.stringify(q));
+    if(q.t==='choice'||q.t==='listen'){const right=q.opts[q.a],o=shuffle(q.opts);q.opts=o;q.a=o.indexOf(right)}
+    if(q.t==='fill'){q.opts=shuffle(q.opts);q.a=q.opts.indexOf(q.a)}
+    if(q.t==='match'){q.L=shuffle(q.pairs.map(p=>p[0]));q.R=shuffle(q.pairs.map(p=>p[1]))}
+    return q;
+  });
+  sess={m,i,qs,idx:0,right:0,wrongN:0,retried:0,done:false,locked:false,sel:null,hint:false};
+  page='intro';render();window.scrollTo(0,0);
+}
+function beginQuiz(){page='quiz';sess.idx=0;render();autoPlay()}
+function autoPlay(){const q=sess&&sess.qs[sess.idx];if(page==='quiz'&&q&&(q.t==='listen'||q.t==='speak'))setTimeout(()=>say(q.say),350)}
+
+/* ---- 答題頁 ---- */
+function vQuiz(){
+  const s=sess,q=s.qs[s.idx],cls=s.m==='en'?'en':'';
+  s.locked=false;s.sel=null;s.hint=false;s.mt={a:null,err:0,done:0};
+  const prog=Math.round(s.idx/s.qs.length*100);
+  let body='';
+  const label=`<span class="kind ${cls}">${esc(q.k)}</span>`;
+  if(q.t==='choice'){
+    body=label+(q.passage?`<div class="pass">${esc(q.passage)}</div><button class="link en" onclick="toggleHint()">看中文提示</button><div id="hint" class="hint" style="display:none">${esc(q.zh)}</div>`:'')+
+      `<div class="qtext">${esc(q.q)}</div>`+(q.code?`<pre class="code">${esc(q.code)}</pre>`:'')+
+      `<div class="opts">${q.opts.map((o,i)=>`<button class="opt ${q.code&&o.length<14&&!q.en?'mono':''}" id="o${i}" onclick="pick(${i})">${esc(o)}</button>`).join('')}</div>`;
+  }else if(q.t==='fill'){
+    const parts=esc(q.code).replace('___','<span class="blank" id="bl">＿＿</span>');
+    body=label+`<div class="qtext">${esc(q.q)}</div>`+(q.en?`<p class="sub" style="margin:-6px 0 10px">${esc(q.zh)}</p><div class="sent">${parts}</div>`:`<pre class="code">${parts}</pre>`)+
+      `<div class="bank">${q.opts.map((o,i)=>`<button class="opt ${q.en?'':'mono'}" id="o${i}" onclick="pick(${i})">${esc(o)}</button>`).join('')}</div>`;
+  }else if(q.t==='match'){
+    body=label+`<div class="qtext">${esc(q.q)}</div><div class="mt"><div class="opts">${q.L.map((w,i)=>`<button class="opt" id="L${i}" onclick="mpick('L',${i})">${esc(w)}</button>`).join('')}</div><div class="opts">${q.R.map((w,i)=>`<button class="opt" id="R${i}" onclick="mpick('R',${i})">${esc(w)}</button>`).join('')}</div></div>`;
+  }else if(q.t==='listen'){
+    body=label+`<div class="qtext">${esc(q.q)}</div>
+      <div class="play"><button onclick="say(sess.qs[sess.idx].say,0)">${icoS('spk',26)}播放</button><button class="s" onclick="say(sess.qs[sess.idx].say,1)">慢速</button></div>
+      <button class="link en" onclick="toggleHint()">看中文提示</button><div id="hint" class="hint" style="display:none">${esc(q.hint)}</div>
+      <div class="opts">${q.opts.map((o,i)=>`<button class="opt" id="o${i}" onclick="pick(${i})">${esc(o)}</button>`).join('')}</div>`;
+  }else if(q.t==='speak'){
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    body=label+`<div class="qtext">${esc(q.q)}</div><div class="sent" style="font-size:1.25rem">${esc(q.say)}</div><p class="sub" style="margin-bottom:12px">${esc(q.zh)}</p>
+      <div class="play"><button onclick="say(sess.qs[sess.idx].say,0)">${icoS('spk',26)}播放</button><button class="s" onclick="say(sess.qs[sess.idx].say,1)">慢速</button></div>
+      ${SR?`<button class="btn ghost" style="margin-bottom:12px" onclick="listenMic()">${icoS('mic',22)} 按一下開始唸</button>`:''}
+      <div id="heard" class="hint" style="display:none"></div>
+      <p class="sub">${SR?'唸完之後，按下方按鈕就可以繼續。':'聽完後大聲唸一次，唸完按下方按鈕。'}</p>`;
+  }
+  const dock=q.t==='speak'?`<div class="dock"><button class="btn en" onclick="finishSpeak()">我唸完了</button></div>`:'';
+  return `<div id="quiz" class="${cls}">
+    <div class="qtop"><button class="x" onclick="quitQuiz()" aria-label="離開">✕</button><div class="grow bar ${cls}"><i style="width:${prog}%"></i></div><span class="sub" style="font-weight:800">${s.idx+1}/${s.qs.length}</span></div>
+    ${body}</div>${dock}`;
+}
+function quitQuiz(){if(confirm('現在離開，這一關的進度不會保存喔。確定要離開嗎？'))go(sess.m)}
+function toggleHint(){const h=$('#hint');h.style.display=h.style.display==='none'?'block':'none'}
+
+function pick(i){
+  const s=sess,q=s.qs[s.idx];if(s.locked)return;s.locked=true;
+  const ok=i===q.a;
+  if(q.t==='fill'){
+    const b=$('#bl');b.textContent=q.opts[i];b.classList.add('f');
+  }
+  $('#o'+i).classList.add(ok?'right':'wrong');
+  if(!ok)$('#o'+q.a).classList.add('right');
+  const ans=q.opts[q.a];
+  feedback(ok,q,ans);
+}
+function feedback(ok,q,ans){
+  const s=sess;
+  if(ok){s.right++}
+  else if(!q.retry&&q.t!=='match'){const c=JSON.parse(JSON.stringify(q));c.retry=1;s.qs.push(c);s.retried++}
+  if(!ok)s.wrongN++;
+  s.answered=(s.answered||0)+(q.retry?0:1);
+  s.right_unique=(s.right_unique||0)+(ok&&!q.retry?1:0);
+  const f=$('#fb');f.className=(ok?'good':'bad')+' show';
+  const last=s.idx>=s.qs.length-1;
+  f.innerHTML=`<div class="t">${ok?PRAISE[Math.random()*PRAISE.length|0]:SOFT[Math.random()*SOFT.length|0]}</div>
+    ${ok?'':`<div style="font-weight:800;margin-bottom:4px">正確答案：<span style="color:var(--ok)">${esc(ans)}</span></div>`}
+    <div class="why">${esc(q.why)}${!ok&&q.t!=='match'?'\n（這題等一下會再練一次，一定可以！）':''}</div>
+    <button class="btn ${ok?'ok':'warm'}" onclick="nextQ()">${last?'完成':'繼續'}</button>`;
+}
+/* 配對題 */
+function mpick(side,i){
+  const s=sess,q=s.qs[s.idx],m=s.mt;if(s.locked)return;
+  const el=$('#'+side+i);if(el.classList.contains('gone'))return;
+  if(side==='L'){document.querySelectorAll('[id^=L]').forEach(e=>e.classList.remove('sel'));m.a=i;el.classList.add('sel');return}
+  if(m.a===null){toast('先點左邊的英文單字');return}
+  const en=q.L[m.a],zh=q.R[i],right=q.pairs.some(p=>p[0]===en&&p[1]===zh);
+  const L=$('#L'+m.a);
+  if(right){L.classList.add('gone');el.classList.add('gone');m.a=null;m.done++;
+    if(m.done===q.pairs.length){s.locked=true;feedback(m.err===0,q,q.pairs.map(p=>p[0]+'＝'+p[1]).join('、'))}
+  }else{m.err++;el.classList.add('shake');L.classList.add('shake');setTimeout(()=>{el.classList.remove('shake');L.classList.remove('shake')},350);toast('再試試看，你可以的！')}
+}
+/* 跟讀 */
+function listenMic(){
+  const q=sess.qs[sess.idx],SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
+  const r=new SR();r.lang='en-US';r.interimResults=false;toast('請開始唸…');
+  r.onresult=e=>{
+    const t=e.results[0][0].transcript,norm=x=>x.toLowerCase().replace(/[^a-z ]/g,'').split(/\s+/).filter(Boolean);
+    const a=norm(q.say),b=norm(t),hit=a.filter(w=>b.includes(w)).length,pct=Math.round(hit/a.length*100);
+    const h=$('#heard');h.style.display='block';h.textContent=`我聽到：${t}　（相符 ${pct}%）${pct>=70?' 唸得很好！':' 很不錯，多聽幾次會更順。'}`;
+  };
+  r.onerror=()=>toast('沒聽清楚，可以再試一次，或直接按「我唸完了」');
+  try{r.start()}catch(e){}
+}
+function finishSpeak(){
+  const s=sess,q=s.qs[s.idx];if(s.locked)return;s.locked=true;
+  s.right++;s.answered=(s.answered||0)+1;s.right_unique=(s.right_unique||0)+1;
+  const f=$('#fb');f.className='good show';
+  const last=s.idx>=s.qs.length-1;
+  f.innerHTML=`<div class="t">開口就是進步！</div><div class="why">${esc(q.say)}\n${esc(q.zh)}\n再聽一次，注意重音與語調。</div>
+  <div class="row" style="margin-bottom:10px"><button class="btn ghost" onclick="say('${q.say.replace(/'/g,"\\'")}',1)">再聽一次</button></div>
+  <button class="btn ok" onclick="nextQ()">${last?'完成':'繼續'}</button>`;
+}
+function nextQ(){
+  const s=sess;$('#fb').classList.remove('show');stopSay();
+  if(s.idx>=s.qs.length-1){finishLesson();return}
+  s.idx++;render();window.scrollTo(0,0);autoPlay();
+}
+
+/* ---- 結算 ---- */
+let res=null;
+function finishLesson(){
+  const s=sess,u=MODS[s.m].units[s.i],total=u.qs.length,rc=s.right_unique||0;
+  const acc=rc/total,stars=acc>=.9?3:acc>=.6?2:1;
+  const xp=rc*10+20,d=day();
+  // streak
+  if(S.lastDay!==d){S.streak=(S.lastDay===ago(1))?S.streak+1:1;S.lastDay=d}
+  const rec=S.days[d]||(S.days[d]={py:0,en:0,q:0,c:0});
+  rec[s.m]++;rec.q+=total;rec.c+=rc;S.xp+=xp;
+  const p=S.progress[s.m][u.id]||{done:false,stars:0,plays:0};
+  p.done=true;p.stars=Math.max(p.stars,stars);p.plays++;S.progress[s.m][u.id]=p;
+  // stickers
+  const st=stats(),newS=[];
+  STK.forEach(k=>{if(!S.stickers[k.id]&&st[k.stat]>=k.n){S.stickers[k.id]=d;newS.push(k)}});
+  save();
+  res={m:s.m,i:s.i,stars,xp,rc,total,newS,streak:effStreak(),both:taskDone(d,'py')&&taskDone(d,'en'),taskNow:taskDone(d,s.m)};
+  page='result';render();
+}
+function vResult(){
+  const r=res,hasNext=r.i+1<MODS[r.m].units.length;
+  const msg=r.stars===3?'完美表現！':r.stars===2?'做得很好！':'完成了！每次練習都在進步';
+  return `<div class="center" style="padding:calc(24px + env(safe-area-inset-top)) 16px 150px">
+   <div class="big mascot-run">${mascot(150,'cheer')}</div>
+   <h1 class="h1">${msg}</h1>
+   <div class="stars">${[0,1,2].map(k=>`<svg width="56" height="56" viewBox="0 0 24 24">${r.stars>k?IC.star:'<path d="M12 2 L15 9 L22 9.5 L16.6 14.2 L18.3 21.5 L12 17.7 L5.7 21.5 L7.4 14.2 L2 9.5 L9 9Z" fill="#E5D7B3"/>'}</svg>`).join('')}</div>
+   <div class="stat" style="margin:10px 0"><div class="card"><b>${r.rc}/${r.total}</b><span class="sub">一次答對</span></div><div class="card"><b>+${r.xp}</b><span class="sub">經驗值</span></div></div>
+   <div class="bonus ${r.taskNow?'got':''}" style="text-align:left">${icoS('flame',28)}<span>連續學習 ${r.streak} 天${r.taskNow?'・今日'+MODS[r.m].name+'任務完成！':''}</span></div>
+   ${r.both?`<div class="bonus got" style="margin-top:10px;text-align:left">${icoS('star',28)}<span>兩種任務都完成了，雙星獎勵解鎖！</span></div>`:''}
+   ${r.newS.length?`<h2 class="h2">獲得新貼紙</h2><div class="grid3" style="justify-content:center">${r.newS.map(k=>`<div class="stk">${stickerSVG(k)}<b>${k.name}</b></div>`).join('')}</div>`:''}
+   </div>
+   <div class="dock"><div class="opts">
+    ${hasNext?`<button class="btn ${MODS[r.m].cls}" onclick="startLesson('${r.m}',${r.i+1})">下一關：${esc(MODS[r.m].units[r.i+1].title)}</button>`:''}
+    <div class="row"><button class="btn ghost" onclick="go('home')">回首頁</button><button class="btn ghost" onclick="go('${r.m}')">看地圖</button></div></div></div>`;
+}
+
+/* ---------- 啟動 ---------- */
+if('speechSynthesis' in window)speechSynthesis.getVoices();
+render();
+</script>
+</body>
+</html>
